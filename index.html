@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prediction Bot — Live Track Record</title>
+<meta name="description" content="A read-only public mirror of a Kalshi crypto prediction bot's live trading.">
+<style>
+  :root {
+    --bg:        #0b0f17;
+    --panel:    #131a26;
+    --panel-2:  #182234;
+    --border:   #243046;
+    --text:     #e6edf7;
+    --muted:    #8896ab;
+    --accent:   #5ea0ff;
+    --green:    #3fd07e;
+    --red:      #ff6b76;
+    --yellow:   #f4c45a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+
+  /* Header */
+  header {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px;
+    border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px;
+  }
+  header h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  header .meta { color: var(--muted); font-size: 13px; flex: 1; }
+  header .updated { color: var(--muted); font-size: 12px; }
+  header .updated b { color: var(--text); font-weight: 500; }
+
+  /* Cards */
+  .grid { display: grid; gap: 16px; }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 720px) {
+    .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 13px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .stat-big { font-size: 32px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+  .stat-small { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .neu { color: var(--text); }
+
+  /* Tables */
+  section { margin-top: 24px; }
+  section h2 {
+    margin: 0 0 12px;
+    font-size: 13px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  table {
+    width: 100%; border-collapse: collapse;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td { padding: 10px 12px; text-align: left; font-size: 13px; }
+  th { background: var(--panel-2); color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); }
+  tr + tr td { border-top: 1px solid var(--border); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); }
+  .side-yes { color: var(--green); font-weight: 600; }
+  .side-no  { color: var(--red);   font-weight: 600; }
+  .empty { padding: 24px; text-align: center; color: var(--muted); font-size: 13px; }
+
+  /* Config panel */
+  .config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px 16px;
+  }
+  .config-item {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13px;
+  }
+  .config-item .k { color: var(--muted); }
+  .config-item .v { font-variant-numeric: tabular-nums; font-weight: 500; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 13px; padding: 6px 0; user-select: none; }
+  details[open] summary { margin-bottom: 8px; }
+
+  /* Asset strip */
+  .assets { display: flex; gap: 24px; flex-wrap: wrap; }
+  .asset { display: flex; align-items: baseline; gap: 8px; }
+  .asset .label { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+  .asset .price { font-variant-numeric: tabular-nums; font-weight: 500; }
+  .asset .delta { font-size: 12px; font-variant-numeric: tabular-nums; }
+
+  footer {
+    margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; line-height: 1.6;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 11px; font-weight: 500;
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+  }
+  .badge-live { background: rgba(63,208,126,0.12); color: var(--green); border-color: rgba(63,208,126,0.3); }
+  .badge-paper { background: rgba(244,196,90,0.12); color: var(--yellow); border-color: rgba(244,196,90,0.3); }
+  .badge-stale { background: rgba(255,107,118,0.12); color: var(--red); border-color: rgba(255,107,118,0.3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Prediction Bot <span id="mode-badge" class="badge">…</span></h1>
+    <div class="meta">Live track record · Kalshi 15-minute crypto markets</div>
+    <div class="updated">Snapshot taken: <b id="snapshot-time">loading…</b></div>
+  </header>
+
+  <!-- Hero: Today's P&L -->
+  <div class="grid grid-3">
+    <div class="card">
+      <h2>Today's P&amp;L</h2>
+      <div class="stat-big" id="today-pnl">—</div>
+      <div class="stat-small" id="today-trades">— trades today</div>
+    </div>
+    <div class="card">
+      <h2>Today's win rate</h2>
+      <div class="stat-big" id="today-wr">—</div>
+      <div class="stat-small" id="today-wl">— wins · — losses</div>
+    </div>
+    <div class="card">
+      <h2>All-time P&amp;L</h2>
+      <div class="stat-big" id="alltime-pnl">—</div>
+      <div class="stat-small" id="alltime-trades">— trades total</div>
+    </div>
+  </div>
+
+  <!-- Asset prices -->
+  <section class="card" style="margin-top:16px;">
+    <div class="assets" id="assets-strip">
+      <div class="asset"><span class="label">BTC</span><span class="price" id="btc-price">—</span><span class="delta" id="btc-delta">—</span></div>
+      <div class="asset"><span class="label">ETH</span><span class="price" id="eth-price">—</span><span class="delta" id="eth-delta">—</span></div>
+    </div>
+  </section>
+
+  <!-- Open positions -->
+  <section>
+    <h2>Open positions <span id="open-count" class="badge">0</span></h2>
+    <div id="open-positions-wrap">
+      <div class="empty">Loading…</div>
+    </div>
+  </section>
+
+  <!-- Recent trades -->
+  <section>
+    <h2>Recent trades (last 20 closed)</h2>
+    <div id="recent-trades-wrap">
+      <div class="empty">Loading…</div>
+    </div>
+  </section>
+
+  <!-- Config -->
+  <section>
+    <h2>Bot configuration</h2>
+    <div class="card">
+      <details>
+        <summary>Show all parameters (entry edges, position sizing, gates, exits)</summary>
+        <div class="config-grid" id="config-grid"></div>
+      </details>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>About this page.</b> This is a read-only public mirror of a personally-run prediction bot
+    that trades 15-minute Bitcoin and Ethereum binary contracts on Kalshi.
+    Snapshots are published every 5 minutes — this is <i>not</i> a live order book.</p>
+    <p><b>Not investment advice.</b> The bot is an experiment. Don't copy these positions.
+    Past performance does not predict future results.</p>
+    <p><span class="badge" id="footer-mode">…</span> · auto-refreshes every 5&nbsp;min</p>
+  </footer>
+</div>
+
+<script>
+const DATA_URL = "data.json?t=" + Date.now(); // initial cache-bust
+const REFRESH_MS = 5 * 60 * 1000;
+
+function fmtMoney(n) {
+  if (n == null || isNaN(n)) return "—";
+  const s = Math.abs(n).toFixed(2);
+  return (n >= 0 ? "+$" : "−$") + s;
+}
+function fmtPct(n, digits=1) {
+  if (n == null || isNaN(n)) return "—";
+  return (n >= 0 ? "+" : "") + (n).toFixed(digits) + "%";
+}
+function fmtRate(n) {
+  if (n == null || isNaN(n)) return "—";
+  return (n * 100).toFixed(1) + "%";
+}
+function fmtPrice(n) {
+  if (n == null || isNaN(n)) return "—";
+  return "$" + Number(n).toLocaleString(undefined, {maximumFractionDigits: 2});
+}
+function pnClass(n) { return n > 0 ? "pos" : (n < 0 ? "neg" : "neu"); }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function setBadge(el, mode) {
+  if (!el) return;
+  el.classList.remove("badge-live","badge-paper","badge-stale");
+  if (mode === "LIVE")        { el.textContent = "LIVE";  el.classList.add("badge-live");  }
+  else if (mode === "PAPER")  { el.textContent = "PAPER"; el.classList.add("badge-paper"); }
+  else                        { el.textContent = mode || "—"; }
+}
+
+function checkStale(generatedAtIso) {
+  if (!generatedAtIso) return false;
+  const t = new Date(generatedAtIso).getTime();
+  return (Date.now() - t) > 15 * 60 * 1000; // 15 min stale threshold
+}
+
+function render(d) {
+  // Header
+  document.getElementById("snapshot-time").textContent = d.generated_at_label || d.generated_at || "unknown";
+  const mode = d.dry_run ? "PAPER" : "LIVE";
+  setBadge(document.getElementById("mode-badge"), mode);
+  setBadge(document.getElementById("footer-mode"), mode);
+
+  if (checkStale(d.generated_at)) {
+    const b = document.getElementById("mode-badge");
+    if (b) { b.textContent = "STALE"; b.classList.remove("badge-live","badge-paper"); b.classList.add("badge-stale"); }
+  }
+
+  // Hero
+  const s = d.summary || {};
+  const pnlEl = document.getElementById("today-pnl");
+  pnlEl.textContent = fmtMoney(s.today_pnl);
+  pnlEl.className = "stat-big " + pnClass(s.today_pnl);
+  document.getElementById("today-trades").textContent =
+    (s.today_trades ?? 0) + " trade" + ((s.today_trades===1)?"":"s") + " today";
+
+  document.getElementById("today-wr").textContent = fmtRate(s.today_win_rate);
+  document.getElementById("today-wl").textContent =
+    (s.today_wins ?? 0) + " wins · " + (s.today_losses ?? 0) + " losses";
+
+  const atEl = document.getElementById("alltime-pnl");
+  atEl.textContent = fmtMoney(s.alltime_pnl);
+  atEl.className = "stat-big " + pnClass(s.alltime_pnl);
+  document.getElementById("alltime-trades").textContent =
+    (s.alltime_trades ?? 0) + " trades total";
+
+  // Asset strip
+  document.getElementById("btc-price").textContent = fmtPrice(s.btc_price);
+  const btcDelta = document.getElementById("btc-delta");
+  btcDelta.textContent = fmtPct(s.btc_change_5m, 2) + " (5m)";
+  btcDelta.className = "delta " + pnClass(s.btc_change_5m);
+
+  document.getElementById("eth-price").textContent = fmtPrice(s.eth_price);
+  const ethDelta = document.getElementById("eth-delta");
+  ethDelta.textContent = fmtPct(s.eth_change_5m, 2) + " (5m)";
+  ethDelta.className = "delta " + pnClass(s.eth_change_5m);
+
+  // Open positions
+  const opens = d.open_positions || [];
+  document.getElementById("open-count").textContent = opens.length;
+  const openWrap = document.getElementById("open-positions-wrap");
+  if (opens.length === 0) {
+    openWrap.innerHTML = '<div class="card empty">No open positions right now.</div>';
+  } else {
+    let h = '<table><thead><tr>'
+      + '<th>Asset</th><th>Side</th><th>Contract</th>'
+      + '<th class="num">Entry</th><th class="num">Current</th>'
+      + '<th class="num">Qty</th><th class="num">Unrealized</th>'
+      + '</tr></thead><tbody>';
+    for (const p of opens) {
+      h += '<tr>'
+        + `<td>${escapeHtml(p.asset || "")}</td>`
+        + `<td class="${p.side==='YES'?'side-yes':'side-no'}">${escapeHtml(p.side || "")}</td>`
+        + `<td class="mono">${escapeHtml(p.contract || "")}</td>`
+        + `<td class="num">${p.entry != null ? (p.entry*100).toFixed(0)+"¢" : "—"}</td>`
+        + `<td class="num">${p.current != null ? (p.current*100).toFixed(0)+"¢" : "—"}</td>`
+        + `<td class="num">${p.qty ?? "—"}</td>`
+        + `<td class="num ${pnClass(p.unrealized)}">${fmtMoney(p.unrealized)}</td>`
+        + '</tr>';
+    }
+    h += '</tbody></table>';
+    openWrap.innerHTML = h;
+  }
+
+  // Recent trades
+  const trades = d.recent_trades || [];
+  const tradesWrap = document.getElementById("recent-trades-wrap");
+  if (trades.length === 0) {
+    tradesWrap.innerHTML = '<div class="card empty">No closed trades yet.</div>';
+  } else {
+    let h = '<table><thead><tr>'
+      + '<th>Closed</th><th>Asset</th><th>Side</th>'
+      + '<th class="num">Entry</th><th class="num">Exit</th>'
+      + '<th class="num">P&amp;L</th><th>Result</th>'
+      + '</tr></thead><tbody>';
+    for (const t of trades) {
+      const resCls = t.result === "WIN" ? "pos" : (t.result === "LOSS" ? "neg" : "neu");
+      h += '<tr>'
+        + `<td class="mono">${escapeHtml(t.closed_at || "")}</td>`
+        + `<td>${escapeHtml(t.asset || "")}</td>`
+        + `<td class="${t.side==='YES'?'side-yes':'side-no'}">${escapeHtml(t.side || "")}</td>`
+        + `<td class="num">${t.entry != null ? (t.entry*100).toFixed(0)+"¢" : "—"}</td>`
+        + `<td class="num">${t.exit  != null ? (t.exit *100).toFixed(0)+"¢" : "—"}</td>`
+        + `<td class="num ${pnClass(t.pnl)}">${fmtMoney(t.pnl)}</td>`
+        + `<td class="${resCls}">${escapeHtml(t.result || "—")}</td>`
+        + '</tr>';
+    }
+    h += '</tbody></table>';
+    tradesWrap.innerHTML = h;
+  }
+
+  // Config grid
+  const cfg = d.config || {};
+  const cfgEl = document.getElementById("config-grid");
+  cfgEl.innerHTML = "";
+  const keys = Object.keys(cfg).sort();
+  for (const k of keys) {
+    const v = cfg[k];
+    let display = v;
+    if (typeof v === "boolean") display = v ? "ON" : "OFF";
+    else if (typeof v === "number") {
+      // Show fractional things as percent if 0 < abs < 1
+      if (k.endsWith("_pct") || k === "min_edge" || k === "min_edge_no" || k.startsWith("sl_") || k === "take_profit" || k === "stop_loss" || k === "min_recovery" || k === "min_conviction" || k === "vol_filter_threshold") {
+        display = (v*100).toFixed(1) + "%";
+      } else {
+        display = String(v);
+      }
+    }
+    const div = document.createElement("div");
+    div.className = "config-item";
+    div.innerHTML = `<span class="k">${escapeHtml(k)}</span><span class="v">${escapeHtml(String(display))}</span>`;
+    cfgEl.appendChild(div);
+  }
+}
+
+async function load() {
+  try {
+    const r = await fetch("data.json?t=" + Date.now(), {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    render(d);
+  } catch (e) {
+    document.getElementById("snapshot-time").textContent = "failed to load";
+    console.error(e);
+  }
+}
+
+load();
+setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>

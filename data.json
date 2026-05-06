@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-05-05T18:00:00+00:00",
+  "generated_at_label": "May 5, 2026 — 18:00 UTC",
+  "dry_run": false,
+  "summary": {
+    "today_pnl": 1.42,
+    "today_wins": 5,
+    "today_losses": 3,
+    "today_trades": 8,
+    "today_win_rate": 0.625,
+    "alltime_pnl": 4.18,
+    "alltime_trades": 152,
+    "btc_price": 67432.10,
+    "eth_price": 3210.50,
+    "btc_change_5m": 0.12,
+    "eth_change_5m": -0.05
+  },
+  "open_positions": [
+    {
+      "asset": "BTC",
+      "side": "YES",
+      "contract": "BTC > $67,500 at 18:15 UTC?",
+      "entry": 0.42,
+      "current": null,
+      "qty": 2,
+      "unrealized": null
+    }
+  ],
+  "recent_trades": [
+    { "closed_at": "2026-05-05 17:45", "asset": "ETH", "side": "NO",  "entry": 0.55, "exit": null, "pnl":  0.45, "result": "WIN" },
+    { "closed_at": "2026-05-05 17:30", "asset": "BTC", "side": "YES", "entry": 0.62, "exit": null, "pnl": -0.62, "result": "LOSS" },
+    { "closed_at": "2026-05-05 17:15", "asset": "BTC", "side": "YES", "entry": 0.48, "exit": null, "pnl":  0.52, "result": "WIN" },
+    { "closed_at": "2026-05-05 17:00", "asset": "ETH", "side": "YES", "entry": 0.51, "exit": null, "pnl":  0.49, "result": "WIN" },
+    { "closed_at": "2026-05-05 16:45", "asset": "BTC", "side": "NO",  "entry": 0.58, "exit": null, "pnl": -0.58, "result": "LOSS" },
+    { "closed_at": "2026-05-05 16:30", "asset": "ETH", "side": "NO",  "entry": 0.60, "exit": null, "pnl":  0.40, "result": "WIN" },
+    { "closed_at": "2026-05-05 16:15", "asset": "ETH", "side": "YES", "entry": 0.45, "exit": null, "pnl":  0.55, "result": "WIN" },
+    { "closed_at": "2026-05-05 16:00", "asset": "BTC", "side": "YES", "entry": 0.66, "exit": null, "pnl": -0.66, "result": "LOSS" }
+  ],
+  "config": {
+    "min_edge": 0.14,
+    "min_edge_no": 0.14,
+    "min_conviction": 0.40,
+    "max_pos": 2.0,
+    "max_total": 20.0,
+    "yes_min_entry": 0.30,
+    "yes_max_entry": 0.80,
+    "no_min_entry": 0.30,
+    "no_max_entry": 0.80,
+    "min_minutes_to_trade": 2,
+    "vol_filter_enabled": true,
+    "vol_filter_threshold": 0.056,
+    "trend_filter_enabled": true,
+    "trend_filter_pct": 0.5,
+    "take_profit_enabled": false,
+    "stop_loss_enabled": false,
+    "sl_hold_pct": 0.70
+  }
+}
